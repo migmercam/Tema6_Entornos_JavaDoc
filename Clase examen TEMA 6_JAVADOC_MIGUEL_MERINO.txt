@@ -1,0 +1,301 @@
+import java.time.*;
+import java.time.format.*;
+import java.io.*;
+import java.sql.*;
+import java.util.Scanner;
+public class Examen {
+	// Las declaro fuera para que sirvan tambien para los metodos
+		static sqlConnector conectarse = new sqlConnector();
+		static Connection conex = null;
+		static Scanner lector = new Scanner(System.in);
+	public static void main(String[] args) {
+		// Mostramos el menu principal
+		boolean menu = true;
+		int opcion = 0;
+		while (menu = true) {
+			System.out.println("~EXAMEN~FINAL~");
+			System.out.println("1-Conectarse a la Base de Datos");
+			System.out.println("2-Gestión de usuarios");
+			System.out.println("3-Gestión de empresas");
+			System.out.println("4. Copias de seguridad");
+			System.out.println("5-Salir.");
+			System.out.println("Selecciona una del 1 al 5");
+			opcion = lector.nextInt();
+			lector.nextLine();
+			switch (opcion) {
+			case 1:
+				conex = conectarse.conectarBD();
+				if (conex != null) {
+					System.out.println("Te has conectado a la Base de datos");
+				}
+				break;
+			case 2:
+				menuUsuarios();
+				break;
+			case 3:
+				menuEmpresas();
+			case 4:
+				menuCopiasSeguridad();
+			case 5:
+				conectarse.close();
+				conex = null;
+				System.out.println("Te has desconectado de la Base de datos");
+				break;
+			case 6:
+				if (conex != null) {
+					conectarse.close();
+				}
+				System.out.println("Chao pescao");
+				lector.close();
+				return;
+			default:
+				System.out.println("Solo del uno al 4... 1, 2, 3 o 4.");
+			}
+		}
+
+
+	}
+	////////METODOS PARA LOS SUBMENUS
+	static void menuUsuarios() {
+		int opmenu = 0;
+		boolean subMen = true;
+		do {
+		
+			System.out.println("~~Menu de gestion de usuarios~~");
+			System.out.println("1-Introducir un nuevo usuario");
+			System.out.println("2-Cambiar contraseña de usuario");
+			System.out.println("3-Ver los usuarios que hay");
+			System.out.println("4-Menu principal");
+			System.out.println("Elige del 1 al 4");
+			opmenu = lector.nextInt();
+			switch (opmenu) {
+			case 1:
+				introUsuario();
+				break;
+			case 2:
+				System.out.println("Esto no habia que hacerlo");
+				break;
+			case 3:
+				mostrarUsuarios();
+				break;
+			case 4:
+				subMen=false;
+				break;
+			}
+		}while (subMen = false) ;
+	}
+	static void menuEmpresas() {
+		int opmenu = 0;
+		boolean subMen = true;
+		do {
+		
+			System.out.println("~~Menu de gestion empresas~~");
+			System.out.println("1-Ver las empresas que hay");
+			System.out.println("2-Menu principal");
+			System.out.println("Elige del 1 al 2");
+			opmenu = lector.nextInt();
+			switch (opmenu) {
+			case 1:
+				System.out.println("Esto no habia que hacerlo");
+			case 2:
+				subMen=false;
+				break;
+			}
+		}while (subMen = false) ;
+	}
+	static void menuCopiasSeguridad() {
+		int opmenu = 0;
+		boolean subMen = true;
+		do {
+		
+			System.out.println("~~Menu de Copias de Seguridad~~");
+			System.out.println("1-Copia de seguridad de la tabla Enterprise a fichero");
+			System.out.println("2-Copia de seguridad de la table User a fichero");
+			System.out.println("3-Importar tabla Enterprise desde fichero");
+			System.out.println("4-Importar table User desde fichero.");
+			System.out.println("5-Copia de seguridad de la table User a ArrayList");
+			System.out.println("6-Menu principal");
+			System.out.println("Elige del 1 al 4");
+			opmenu = lector.nextInt();
+			switch (opmenu) {
+			case 1:
+				exportarDatosBD(conex);
+				break;
+			case 6:
+				subMen=false;
+				break;
+			}
+		}while (subMen = false) ;
+	}
+	////METODOS QUE SON YA FUNCIONALES
+	static void mostrarUsuarios() {
+		// primero comprobamos que estamos conectados
+		if (conex == null) {
+			System.out.println("Primero tienes que conectarte a la base de datos");
+			return;
+		}
+		// despues hacemos la consulta dentro del try catch
+		try {
+			String sql = "SELECT u.firstName"
+					+ ", u.lastName, u.email, u.phoneNumber " + "FROM User AS u";
+			// Creamos el Statement y el ResultSet
+			Statement st = conex.createStatement();
+			ResultSet rs = st.executeQuery(sql);
+			System.out.println("~~Empresas en el sistema~~ ");
+			// mientras haya empresas por mostrar, seguira mostrandolas
+			while (rs.next()) {
+				System.out.println("Nombre: " + rs.getString("firstName"));
+				System.out.println("Apellidos: " + rs.getString("lastName"));
+				System.out.println("Correo: " + rs.getString("email"));
+				System.out.println("Teléfono: " + rs.getString("phoneNumber"));
+				System.out.println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+
+			}
+			// cerramos el ResultSet y el Estatement
+			rs.close();
+			st.close();
+			return;
+			// Capturamos la excepcion y enseñamos el mensage
+		} catch (SQLException e) {
+			System.out.println("Ha habido un error " + e.getMessage());
+		}
+	}
+	
+	static void introUsuario() {
+		// declaramos las variables que vamos a meter y un lector
+		String firstName, lastName, email, phoneNumber, roles, password, active, salt, createdOn, lastLogin, locale, idEnterprise, birthday;
+		Scanner lector2 = new Scanner(System.in);
+		// primero comprobamos que estamos conectados
+		if (conex == null) {
+			System.out.println("Primero tienes que conectarte a la base de datos");
+			return;
+		}
+		// dentro del try catch pedimos los datos de la nueva empresa
+		try {
+
+			System.out.println("Introduce el nombre del usuario");
+			firstName= lector2.nextLine();
+
+			System.out.println("Introduce el apellido ");
+			lastName = lector2.nextLine();
+
+			System.out.println("Introduce el correo");
+			email = lector2.nextLine();
+
+			System.out.println("Introduce el telefono");
+			phoneNumber = lector2.nextLine();
+
+			System.out.println("Introduce el rol)");
+			roles = lector2.nextLine();
+
+			System.out.println("Introduce la contraseña)");
+			password = lector2.nextLine();
+			
+			System.out.println("Actividad que realiza");
+			active = lector2.nextLine();
+			System.out.println("Introduce la localidad en la que esta la empresa");
+			salt = lector2.nextLine();
+			System.out.println("INtroduce la fecha de hoy formato(YYYY/MM/dd ");
+			createdOn = lector2.nextLine();
+			System.out.println("Ultima conexion, formato (YYYY/MM/dd)");
+			lastLogin = lector2.nextLine();
+			System.out.println("Introduce el pais (2 letras)");
+			locale = lector2.nextLine();
+			System.out.println("Introduce el id de la  empresa en la que esta");
+			idEnterprise = lector2.nextLine();
+			System.out.println("Introduce la fecha de cumpleaños formato (YYYY/MM/dd)");
+			birthday = lector2.nextLine();
+			
+			// Creamos la consulta para hacer los inserts utilizando los placeholder para
+			// meter los valores que hemos pedido
+			String sql = "INSERT INTO User (firstName, lastName, email, phoneNumber, roles, password, active, salt, createdOn, lastLogin, locale, idEnterprise, birthday) "
+					+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+			// Creamos el PreparedStatement para introducir los datos dentro de la tabla
+			PreparedStatement pstmt = conex.prepareStatement(sql);
+			pstmt.setString(1, firstName);
+			pstmt.setString(2, lastName);
+			pstmt.setString(3, email);
+			pstmt.setString(4, phoneNumber);
+			pstmt.setString(5, roles);
+			pstmt.setString(6, password);
+			pstmt.setString(7, active);
+			pstmt.setString(8, salt);
+			pstmt.setString(9, createdOn);
+			pstmt.setString(10, lastLogin);
+			pstmt.setString(11, locale);
+			pstmt.setString(12, idEnterprise);
+			pstmt.setString(13, birthday);
+
+			pstmt.executeUpdate();
+			System.out.println("El usuario se ha dado de alta correctamente");
+
+		} catch (SQLException e) {
+			System.out.println("Ha habido un error " + e.getMessage());
+		}
+
+	}
+	//Con este medo podemos crear una carpeta  y meterle los archivos dentro, podriamos crear mas,
+	//pasandole los argumentos
+	public static void exportarDatosBD(Connection conex) {
+	   	 if (conex == null) {
+	            System.out.println("Primero tienes que conectarte a la base de datos");
+	            return;
+	        }
+	        
+	       try {
+	           // Aqui añadimos la ruta y creo la corpeta con el mk dir y le paso los campos con el metodo 
+	           String direccion ="/home/migmercam/eclipse-workspace/Empresas";
+	           File carpeta = new File(direccion);
+	           if (!carpeta.exists()) carpeta.mkdir();
+
+	           // Exportamos la tabla Enterprise con todos sus campos
+	           exportarTabla(conex, "Enterprise", new String[] {
+	               "id", 
+	               "nif", 
+	               "name", 
+	               "address", 
+	               "city", 
+	               "province", 
+	               "country", 
+	               "locale", 
+	               "createdOn", 
+	               "status"
+	           }, direccion + "\\Enterprise.txt");
+	           System.out.println("Datos exportados correctamente en: " + direccion);
+	       } catch (Exception e) {
+	           System.out.println("Error al exportar los datos: " + e.getMessage());
+	       }
+	   }
+	//Esto pilla los datos
+	   private static void exportarTabla(Connection conex, String tabla, String[] columnas, String rutaArchivo) {
+	       String sql = "SELECT * FROM " + tabla;
+	       try (
+	           Statement stmt = conex.createStatement();
+	           ResultSet rs = stmt.executeQuery(sql);
+	           FileWriter writer = new FileWriter(rutaArchivo)
+	       ) {
+	           // Escribimos la  cabecera con el nombre de la tabla
+	           writer.write("=== DATOS DE LA TABLA " + tabla.toUpperCase() + " ===\n\n");
+	           
+	           // Escribir nombres de columnas
+	           for (int i = 0; i < columnas.length; i++) {
+	               writer.write(columnas[i]);
+	               if (i < columnas.length - 1) writer.write(" | ");
+	           }
+	           writer.write("\n");
+	           writer.write("------------------------------------------------------------\n");
+	           
+	           //Mientras haya datos, los ira leyendo 
+	           while (rs.next()) {
+	               for (int i = 0; i < columnas.length; i++) {
+	                   String valor = rs.getString(columnas[i]);
+	                   writer.write(valor != null ? valor : "NULL");
+	                   if (i < columnas.length - 1) writer.write(" | ");
+	               }
+	               writer.write("\n");
+	           }
+	       } catch (Exception e) {
+	           System.out.println("Error al exportar la tabla " + tabla + ": " + e.getMessage());
+	       }
+	   }
+}
